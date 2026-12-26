@@ -258,7 +258,7 @@ async function translateMany(list, onProg) {
 const LEVELS = {
   easy: { name: 'קל', desc: 'בחירה מתוך 4 תשובות, משפטים קצרים' },
   medium: { name: 'בינוני', desc: 'מקלידים את התרגום, אפשר לבקש רמז' },
-  hard: { name: 'קשה', desc: 'מקלידים, גם מעברית לאנגלית. אפשר לבקש רמז' }
+  hard: { name: 'קשה', desc: 'מקלידים את התרגום, אפשר לבקש רמז' }
 };
 // grade (כיתה) decides the difficulty
 const GRADES = { 'ג': 'easy', 'ד': 'easy', 'ה': 'medium', 'ו': 'medium', 'ז': 'hard', 'ח': 'hard', 'ט': 'hard' };
@@ -978,7 +978,7 @@ function vPractice(app) {
   const lv = S.level;
   const w = pickWords(1, P.last)[0] || S.words[0];
   P.last = w.id;
-  const reverse = lv === 'hard' && Math.random() < 0.5;
+  const reverse = false;   // word translation is always English → Hebrew
   const mc = lv === 'easy' && S.words.length >= 4;
   const card = h('div', { class: 'card' });
   const sb = h('span', {}, `נכון ${P.ok} מתוך ${P.done}`);
@@ -1202,13 +1202,13 @@ const newQ = full => ({ i: 0, pts: 0, max: 0, pend: 0, wrong: [], full, level: S
 function wordTypes(mcOk, kinds) { return t => (!mcOk && t.startsWith('mc')) ? t.replace('mc', 'type') : t; }
 function buildTest(n) {
   const q = newQ(false), mcOk = S.words.length >= 4, fix = wordTypes(mcOk);
-  const types = { easy: ['mc_en_he', 'mc_he_en', 'gap_he_en'], medium: ['mc_en_he', 'type_en_he', 'mc_he_en', 'gap_he_en'], hard: ['type_en_he', 'type_he_en'] }[S.level];
+  const types = { easy: ['mc_en_he'], medium: ['mc_en_he', 'type_en_he'], hard: ['type_en_he'] }[S.level];
   q.items = pickWords(Math.min(n, S.words.length)).map(w => ({ sec: 'words', w, t: fix(types[Math.floor(Math.random() * types.length)]) }));
   return q;
 }
 async function buildFullTest() {
   const q = newQ(true), sp = FULL_SPEC[S.level], all = S.words, mcOk = all.length >= 4, fix = wordTypes(mcOk);
-  const tr = { easy: ['mc_en_he', 'mc_he_en'], medium: ['mc_en_he', 'type_en_he', 'mc_he_en'], hard: ['type_en_he', 'mc_he_en'] }[S.level];
+  const tr = { easy: ['mc_en_he'], medium: ['mc_en_he', 'type_en_he'], hard: ['type_en_he'] }[S.level];
   const used = new Set();
   const take = (n, pool) => { const ws = pickWords(n, null, (pool || all).filter(w => !used.has(w.id))); ws.forEach(w => used.add(w.id)); return ws; };
   take(Math.min(sp.w, all.length), all).forEach(w => q.items.push({ sec: 'words', w, t: fix(tr[Math.floor(Math.random() * tr.length)]) }));
